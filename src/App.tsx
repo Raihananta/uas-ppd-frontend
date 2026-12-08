@@ -13,7 +13,7 @@ function App() {
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight">
-          PanganWatch
+          Sistem Peringatan Dini Lonjakan Harga Pangan
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
