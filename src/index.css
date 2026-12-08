@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme static {
   /* Typography */
   --font-sans: "Inter Variable", Arial, sans-serif;
 
