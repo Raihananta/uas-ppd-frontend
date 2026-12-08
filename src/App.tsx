@@ -1,34 +1,37 @@
-import { ChartLine } from 'lucide-react'
+import { Navigate, Route, Routes } from 'react-router'
 
-function App() {
+import DashboardLayout from './layouts/DashboardLayout'
+import DashboardPage from './pages/DashboardPage'
+import PredictionPage from './pages/PredictionPage'
+import EvaluationPage from './pages/EvaluationPage'
+import HistoryPage from './pages/HistoryPage'
+
+export default function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <section className="w-full max-w-md rounded-xl border border-border bg-card p-8">
-        <div className="mb-6 flex size-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <ChartLine size={24} aria-hidden="true" />
-        </div>
+    <Routes>
+      <Route element={<DashboardLayout />}>
+        <Route index element={<DashboardPage />} />
 
-        <p className="mb-2 text-xs font-semibold tracking-widest text-primary uppercase">
-          Food Price Early Warning System
-        </p>
+        <Route
+          path="prediction"
+          element={<PredictionPage />}
+        />
 
-        <h1 className="text-3xl font-bold tracking-tight">
-          Sistem Peringatan Dini Lonjakan Harga Pangan
-        </h1>
+        <Route
+          path="evaluation"
+          element={<EvaluationPage />}
+        />
 
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Eksplorasi data historis, simulasi prediksi harga pangan,
-          dan evaluasi model machine learning.
-        </p>
+        <Route
+          path="history"
+          element={<HistoryPage />}
+        />
 
-        <div className="mt-6 border-t border-border pt-4">
-          <p className="text-xs text-muted-foreground">
-            Praktikum Penambangan Data — Universitas Gadjah Mada
-          </p>
-        </div>
-      </section>
-    </main>
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Route>
+    </Routes>
   )
 }
-
-export default App
