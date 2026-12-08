@@ -90,7 +90,10 @@ All features listed above represent the intended application scope. Implementati
 | Lucide React | Interface icons |
 | Fontsource Inter Variable | Self-hosted application typography |
 
-The initial UI dependencies, styling configuration, and design tokens have been established. Application routing is currently under development.
+The UI foundation, styling configuration, design tokens, shared application
+layout, and client-side routing have been implemented.
+
+Data visualization and API integration are currently under development.
 
 ### Planned UI and Integration Libraries
 
@@ -164,18 +167,36 @@ Risk colors are presentation tokens only. Actual risk classifications, threshold
 
 ## Application Routes
 
-| Route | Page | Description |
-| --- | --- | --- |
-| `/` | Dashboard | Historical data exploration and country comparison |
-| `/prediction` | Simulasi Prediksi | Quick Predict and What-If Simulation |
-| `/evaluation` | Evaluasi Model | Machine learning model evaluation |
-| `/history` | Riwayat Prediksi | Prediction history management |
+| Route | Page | Description | Status |
+| --- | --- | --- | --- |
+| `/` | Dashboard | Historical data exploration and country comparison | Route available |
+| `/prediction` | Simulasi Prediksi | Quick Predict and What-If Simulation | Route available |
+| `/evaluation` | Evaluasi Model | Machine learning model evaluation | Route available |
+| `/history` | Riwayat Prediksi | Prediction history management | Route available |
 
-These routes represent the planned application structure.
+All four application routes have been implemented using React Router.
 
-All four pages will share a consistent application layout and responsive navigation.
+### Application Layout
 
-Prediction detail and deletion confirmation will be handled through dialogs within the prediction history page.
+All pages share a consistent application shell consisting of:
+
+- Fixed desktop sidebar.
+- Collapsible mobile and tablet navigation.
+- Active navigation indicators.
+- Reusable page headers.
+- Responsive content container.
+- Backend connection status placeholder.
+
+The desktop sidebar is displayed at viewport widths of 1024px and above.
+Smaller viewports use a compact header with collapsible navigation.
+
+Unknown routes redirect to the Dashboard.
+
+The application shell and navigation are implemented. Page-specific
+functionality and API integration are currently under development.
+
+Prediction detail and deletion confirmation will be handled through
+dialogs within the prediction history page.
 
 ## System Architecture
 
@@ -226,6 +247,52 @@ The frontend must use backend-provided data as the source of truth.
 Analytical values, historical observations, model evaluation metrics, prediction results, and risk classifications must not be hardcoded or artificially generated in the frontend.
 
 Frontend-side formatting, chart transformations, histogram binning, and documented unit conversions are permitted where required for presentation.
+
+## Project Structure
+
+```text
+uas-ppd-frontend/
+├── public/
+├── src/
+│   ├── components/
+│   │   └── PageHeader.tsx
+│   ├── layouts/
+│   │   └── DashboardLayout.tsx
+│   ├── pages/
+│   │   ├── DashboardPage.tsx
+│   │   ├── PredictionPage.tsx
+│   │   ├── EvaluationPage.tsx
+│   │   └── HistoryPage.tsx
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── .gitignore
+├── .nvmrc
+├── eslint.config.js
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── tsconfig.app.json
+├── tsconfig.node.json
+├── vite.config.ts
+└── README.md
+```
+
+### Directory Responsibilities
+
+| Directory / File | Responsibility |
+| --- | --- |
+| `src/components/` | Shared and reusable interface components |
+| `src/layouts/` | Application shell and responsive navigation |
+| `src/pages/` | Route-level application pages |
+| `src/App.tsx` | Application route configuration |
+| `src/main.tsx` | React application entry point and router initialization |
+| `src/index.css` | Global styles and design tokens |
+| `public/` | Static public assets |
+
+The directory structure will be extended as API services, data
+visualizations, and application features are implemented.
 
 ## Related Repositories
 
@@ -629,8 +696,11 @@ Currently under development.
 
 - [x] Initial UI dependencies and design tokens
 - [x] UI foundation lint and production build verification
-- [ ] Application layout and routing
-- [ ] Reusable application components
+- [x] Application layout and routing
+- [x] Responsive navigation
+- [x] Shared page header component
+- [x] Initial application shell visual verification
+- [ ] Additional reusable application components
 - [ ] API client and TypeScript contracts
 - [ ] Dashboard and exploratory data analysis
 - [ ] Prediction simulation
