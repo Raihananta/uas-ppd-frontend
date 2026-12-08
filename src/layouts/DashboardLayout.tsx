@@ -8,6 +8,10 @@ import {
   Menu,
   X,
 } from 'lucide-react'
+import {
+  useBackendHealth,
+  type BackendHealthState,
+} from '../hooks/useBackendHealth'
 
 const navigation = [
   {
@@ -89,16 +93,50 @@ function NavigationLinks({
   )
 }
 
-function BackendStatus() {
+interface BackendStatusProps {
+  state: BackendHealthState
+}
+
+function BackendStatus({ state }: BackendStatusProps) {
+  const presentation = {
+    checking: {
+      label: 'Memeriksa koneksi API...',
+      color: 'bg-sidebar-muted animate-pulse',
+    },
+    online: {
+      label: 'API terhubung',
+      color: 'bg-[#7fbe94]',
+    },
+    degraded: {
+      label: 'API perlu diperiksa',
+      color: 'bg-amber-400',
+    },
+    offline: {
+      label: 'API tidak terhubung',
+      color: 'bg-red-400',
+    },
+  }
+
+  const current = presentation[state.status]
+
   return (
-    <div className="flex items-center gap-2">
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-center gap-2"
+      title={
+        state.status === 'offline'
+          ? state.message
+          : current.label
+      }
+    >
       <span
-        className="size-2 shrink-0 rounded-full bg-sidebar-muted"
+        className={`size-2 shrink-0 rounded-full ${current.color}`}
         aria-hidden="true"
       />
 
-      <span className="text-xs text-sidebar-muted">
-        API belum diperiksa
+      <span className="text-xs text-sidebar-foreground">
+        {current.label}
       </span>
     </div>
   )
@@ -106,6 +144,7 @@ function BackendStatus() {
 
 export default function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+    const backendHealth = useBackendHealth()
 
   return (
     <div className="min-h-screen bg-background">
@@ -127,7 +166,7 @@ export default function DashboardLayout() {
         </nav>
 
         <div className="space-y-4 border-t border-white/10 px-5 py-5">
-          <BackendStatus />
+          <BackendStatus state={backendHealth} />
 
           <div className="text-[11px] leading-relaxed text-sidebar-muted">
             <p>Praktikum Penambangan Data</p>
@@ -168,7 +207,7 @@ export default function DashboardLayout() {
           />
 
           <div className="mt-4 border-t border-white/10 px-3 pt-4">
-            <BackendStatus />
+            <BackendStatus state={backendHealth} />
           </div>
         </nav>
       </header>
