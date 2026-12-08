@@ -11,19 +11,12 @@ Frontend
 React + TypeScript + Vite
         |
         +-- Application Layout & Routing
-        |
         +-- Application Pages
-        |
         +-- Reusable UI Components
-        |
         +-- Analytical Chart Components
-        |
         +-- React Hooks
-        |
         +-- Validation & Formatting Utilities
-        |
         +-- API Services
-        |
         +-- Centralized HTTP Client
         |
         | HTTP / REST API / JSON
@@ -32,43 +25,28 @@ Backend
 Python + FastAPI
         |
         +-- Historical Dataset
-        |
         +-- Machine Learning Inference
-        |
         +-- Model Evaluation Data
-        |
         +-- Prediction History (SQLite)
 ```
 
-### Frontend Responsibilities
+### Responsibility Separation
 
-- User interface presentation.
-- Application navigation.
-- User interaction and form handling.
-- Client-side input validation.
-- API request and response handling.
-- Data formatting and visualization.
-- Loading, empty, validation, and error states.
-- Responsive interface behavior.
+| Frontend | Backend |
+| --- | --- |
+| User interface and navigation | Historical dataset management |
+| Form handling and client-side validation | Data preprocessing and feature engineering |
+| API request and response handling | Machine learning model loading and inference |
+| Data formatting and visualization | Prediction risk classification |
+| Loading, empty, and error feedback | Model evaluation data services |
+| Responsive interface behavior | Authoritative request validation |
+| User confirmation for destructive operations | Database persistence and record deletion |
 
-### Backend Responsibilities
+The backend is the source of truth for historical observations, analytical statistics, prediction results, evaluation metrics, risk classifications, and saved prediction records.
 
-- Historical dataset management.
-- Data preprocessing and feature engineering.
-- Machine learning model loading and inference.
-- Prediction risk classification.
-- Model evaluation data services.
-- Server-side input validation.
-- Prediction history persistence.
-- REST API and database management.
+The frontend must not generate substitute analytical values when data is unavailable.
 
-The frontend must use backend-provided data as the source of truth.
-
-Analytical values, historical observations, model evaluation metrics, prediction results, and risk classifications must not be hardcoded or artificially generated in the frontend.
-
-Frontend-side formatting, chart transformations, histogram binning, and documented unit conversions are permitted where required for presentation.
-
-Static interface labels, design tokens, supported model options, and validation rules derived from the backend contract are permitted.
+Presentation-level transformations, including numerical formatting, date alignment, histogram binning, metric comparisons, and documented unit conversions, are permitted.
 
 ### API Communication Flow
 
@@ -97,9 +75,9 @@ React Page / Application Layout
      Frontend State & UI
 ```
 
-TypeScript request, response, and query parameter definitions are derived from the backend OpenAPI contract.
+TypeScript definitions are derived from the backend OpenAPI contract.
 
-Read operations are managed through reusable request hooks where appropriate. Operations that create or modify backend data are initiated explicitly by user actions.
+Read operations are managed through reusable request hooks where appropriate. Operations that create or delete backend records are initiated explicitly by user actions.
 
 ## Project Structure
 
@@ -120,7 +98,10 @@ uas-ppd-frontend/
 │   ├── components/
 │   │   ├── charts/
 │   │   │   ├── DashboardCharts.tsx
+│   │   │   ├── EvaluationCharts.tsx
 │   │   │   └── PredictionChart.tsx
+│   │   ├── history/
+│   │   │   └── HistoryDialogs.tsx
 │   │   ├── prediction/
 │   │   │   └── PredictionResult.tsx
 │   │   ├── DashboardUI.tsx
@@ -133,13 +114,15 @@ uas-ppd-frontend/
 │   ├── layouts/
 │   │   └── DashboardLayout.tsx
 │   ├── lib/
+│   │   ├── evaluation.ts
 │   │   ├── formatters.ts
+│   │   ├── history.ts
 │   │   └── prediction.ts
 │   ├── pages/
 │   │   ├── DashboardPage.tsx
-│   │   ├── PredictionPage.tsx
 │   │   ├── EvaluationPage.tsx
-│   │   └── HistoryPage.tsx
+│   │   ├── HistoryPage.tsx
+│   │   └── PredictionPage.tsx
 │   ├── App.tsx
 │   ├── index.css
 │   ├── main.tsx
@@ -159,474 +142,392 @@ uas-ppd-frontend/
 └── README.md
 ```
 
+The tree shows the main project files.
+
 ### Directory Responsibilities
 
 | Directory / File | Responsibility |
 | --- | --- |
 | `docs/` | Technical documentation and OpenAPI snapshot |
-| `src/api/` | Generated types, aliases, API client, and service functions |
-| `src/components/charts/` | Analytical chart components |
-| `src/components/charts/DashboardCharts.tsx` | Historical price, volatility, and country comparison charts |
-| `src/components/charts/PredictionChart.tsx` | Historical observations and predicted Close visualization |
-| `src/components/prediction/` | Prediction-specific interface components |
-| `src/components/prediction/PredictionResult.tsx` | Prediction results, risk assessment, model comparison, and persistence feedback |
-| `src/components/DashboardUI.tsx` | Reusable panels, statistic cards, select fields, and detail rows |
-| `src/components/PageHeader.tsx` | Shared page heading and description |
-| `src/components/RequestFeedback.tsx` | Loading, empty, error, and idle states |
-| `src/components/RiskBadge.tsx` | Risk category presentation based on backend classifications |
-| `src/hooks/useApiQuery.ts` | GET request lifecycle, retry, and cancellation |
-| `src/hooks/useBackendHealth.ts` | Backend health state |
+| `src/api/` | Generated contracts, API types, HTTP client, and endpoint services |
+| `src/components/charts/` | Reusable analytical visualizations |
+| `src/components/history/` | Prediction history detail and deletion dialogs |
+| `src/components/prediction/` | Prediction result presentation |
+| `src/components/DashboardUI.tsx` | Reusable panels, statistic cards, selection controls, and detail rows |
+| `src/components/PageHeader.tsx` | Shared page headings |
+| `src/components/RequestFeedback.tsx` | API request lifecycle feedback |
+| `src/components/RiskBadge.tsx` | Semantic presentation of backend risk classifications |
+| `src/hooks/` | Reusable request and health lifecycle hooks |
 | `src/layouts/` | Shared application shell and responsive navigation |
-| `src/lib/formatters.ts` | Number, percentage, and date formatting |
-| `src/lib/prediction.ts` | Supported model configuration, OHLC draft creation, and input validation |
-| `src/pages/` | Route-level application pages and feature orchestration |
-| `src/App.tsx` | Application route configuration |
-| `src/main.tsx` | React entry point and router initialization |
-| `src/index.css` | Global styles and static Tailwind theme variables |
-| `src/vite-env.d.ts` | Environment variable types |
-| `public/` | Static public assets |
-| `vite.config.ts` | Development server and production bundle splitting |
+| `src/lib/evaluation.ts` | Evaluation model configuration, scatter transformations, and histogram binning |
+| `src/lib/formatters.ts` | Numerical, percentage, and date formatting |
+| `src/lib/history.ts` | History timestamp formatting, model labels, and safe extraction of stored response fields |
+| `src/lib/prediction.ts` | Prediction model configuration and OHLC validation |
+| `src/pages/` | Route-level feature orchestration |
+| `src/App.tsx` | Application routes |
+| `src/main.tsx` | Application entry point and router initialization |
+| `src/index.css` | Global styling and design tokens |
+| `src/vite-env.d.ts` | Environment variable type declarations |
+| `vite.config.ts` | Development server and production bundle configuration |
 
-The tree shows the main project files and will be extended as the remaining application features are implemented.
+## Application Routes and Layout
 
-## Application Routes
+| Route | Page | Implementation |
+| --- | --- | --- |
+| `/` | Dashboard | Completed |
+| `/prediction` | Simulasi Prediksi | Completed |
+| `/evaluation` | Evaluasi Model | Completed |
+| `/history` | Riwayat Prediksi | Completed |
 
-| Route | Page | Description | Status |
-| --- | --- | --- | --- |
-| `/` | Dashboard | Historical data exploration and country comparison | Implemented |
-| `/prediction` | Simulasi Prediksi | Quick Predict and What-If Simulation | Implemented |
-| `/evaluation` | Evaluasi Model | Machine learning model evaluation | Route available |
-| `/history` | Riwayat Prediksi | Prediction history management | Route available |
+All four routes are implemented using React Router.
 
-All four application routes have been implemented using React Router.
+The shared application shell includes a fixed desktop sidebar, collapsible mobile navigation, active route indicators, reusable page headings, responsive content containers, and backend health feedback.
 
-### Application Layout
-
-All pages share a consistent application shell consisting of:
-
-- Fixed desktop sidebar.
-- Collapsible mobile and tablet navigation.
-- Active navigation indicators.
-- Reusable page headers.
-- Responsive content container.
-- Backend health status based on the actual API response.
-
-The desktop sidebar is displayed at viewport widths of 1024px and above. Smaller viewports use a compact header with collapsible navigation.
+The desktop sidebar appears at viewport widths of 1024px and above. Smaller viewports use a compact header with collapsible navigation.
 
 Unknown routes redirect to the Dashboard.
 
-The application shell, navigation, backend health indicator, Dashboard, and Prediction Simulation are implemented.
+Prediction history details and deletion confirmation are handled through dialogs within the History page rather than additional routes.
 
-Model Evaluation and Prediction History currently have route placeholders.
+## Shared Components and State Management
 
-Prediction detail and deletion confirmation are planned to be handled through dialogs within the prediction history page.
+The application uses React's built-in state management and hooks. No external global state management library has been introduced.
 
-The shared health indicator is documented in [API Integration](API.md#backend-health-status).
+| Mechanism | Responsibility |
+| --- | --- |
+| `useState` | Form inputs, filters, pagination, dialog state, and submission feedback |
+| `useMemo` | Stable parameter-dependent request functions and analytical transformations |
+| `useEffect` | GET request lifecycle, health checks, and native dialog lifecycle |
+| `useRef` | Mutation submission guards and dialog references |
+| `useApiQuery` | Read request loading, cancellation, success, error, and retry |
+| `useBackendHealth` | Shared backend health status |
 
-## Features
+### Reusable Interface Components
 
-### Dashboard & Exploratory Data Analysis
+| Component | Purpose |
+| --- | --- |
+| `PageHeader` | Consistent page titles and descriptions |
+| `Panel` | Shared content container |
+| `StatCard` | Numerical and analytical summaries |
+| `SelectField` | Consistent selection controls |
+| `DetailRow` | Label-value information display |
+| `RequestFeedback` | Loading, empty, error, and idle feedback |
+| `QueryView` | Conditional rendering based on request state |
+| `RiskBadge` | Semantic risk presentation |
 
-Status: Implemented.
+Read requests are cancellable when parameters change or their consumers are unmounted.
 
-- Historical dataset overview.
-- Interactive historical food price visualization.
-- Historical observation period filters.
-- Country-specific inflation, volatility, and spike threshold information.
-- Country volatility comparison.
-- Extreme inflation analysis.
-- Historical price comparison across up to six supported countries.
-- Comparison using normalized indices, monthly percentage changes, or Close values.
-- Comparison date range filtering.
-- Loading, empty, and error states.
-- Manual retry for failed GET requests.
-
-### Prediction Simulation
-
-Status: Implemented; comprehensive QA pending.
-
-- Quick Predict using the latest available historical observation.
-- What-If Simulation with customizable Open, High, Low, and Close (OHLC) values.
-- Linear Regression, Random Forest, and Multilayer Perceptron (MLP) model selection.
-- Comparison of prediction results across all three models.
-- Next-month food price index prediction.
-- Predicted percentage change and price spike risk indicators.
-- Country-specific spike thresholds.
-- Historical and predicted price visualization.
-- Optional scenario notes.
-- Optional prediction history storage.
-- Client-side OHLC validation.
-- Prediction loading and error states.
-- Backend persistence feedback.
-- Duplicate submission prevention while a request is pending.
-
-### Model Evaluation
-
-Status: Planned.
-
-- Validation and Test dataset comparison.
-- MAE, RMSE, R², and MAPE evaluation metrics.
-- Comparison against the Naive Baseline.
-- Machine learning model performance comparison.
-- Actual vs Predicted scatter plot.
-- Residual distribution visualization.
-- Model and country filters for prediction diagnostics.
-- Linear Regression coefficient and Random Forest feature importance visualization.
-
-### Prediction History
-
-Status: Planned.
-
-- Paginated prediction history.
-- Country, model, and risk category filters.
-- Detailed prediction results.
-- Historical input values and scenario information.
-- All-model prediction details where available.
-- Individual prediction history deletion with confirmation.
-
-### General
-
-- Responsive desktop, tablet, and mobile interfaces.
-- Reusable UI components.
-- Consistent visual design system.
-- Backend health status indicator.
-- Loading, empty, validation, and error states.
-
-The final responsive behavior and complete interaction-state coverage of all application pages remain subject to comprehensive QA verification.
+POST and DELETE operations are initiated through explicit user actions and are not automatically retried.
 
 ## Dashboard Implementation
 
-The Dashboard uses four backend endpoints for dataset statistics, country selection, historical price observations, and multi-country comparison.
+The Dashboard provides exploratory data analysis using four backend endpoints.
 
-See the [endpoint reference](API.md#endpoint-reference-and-integration-status).
-
-### Dashboard Components
-
-| Component | Responsibility |
-| --- | --- |
-| `DashboardPage` | Dashboard request orchestration, filters, country profile, and analytical sections |
-| `HistoricalPriceChart` | Historical Close line chart |
-| `VolatilityChart` | Horizontal annualized volatility ranking |
-| `CountryComparisonChart` | Multi-country historical comparison |
-| `Panel` | Reusable analytical content container |
-| `StatCard` | Dataset statistics and numerical summaries |
-| `SelectField` | Reusable selection controls |
-| `DetailRow` | Country profile information |
-| `QueryView` | Request lifecycle presentation |
-| `RequestFeedback` | Loading, empty, error, and idle feedback |
-
-### Dashboard Data Sources
-
-| Component | API Endpoint |
+| Data or Feature | API Endpoint |
 | --- | --- |
 | Dataset statistics | `GET /eda/summary` |
-| Country selection | `GET /countries` |
-| Country profiles | `GET /countries` |
-| Historical price chart | `GET /countries/{country}/history` |
+| Country selection and profiles | `GET /countries` |
+| Historical observations | `GET /countries/{country}/history` |
 | Volatility ranking | `GET /eda/summary` |
-| Extreme inflation table | `GET /eda/summary` |
+| Extreme inflation analysis | `GET /eda/summary` |
 | Multi-country comparison | `GET /eda/compare` |
 
-### Historical Data Exploration
+### Historical Exploration
 
-Users can select a country and display all available historical observations or the latest 12, 36, or 60 observations.
+Users can select a country and display all available observations or the latest 12, 36, or 60 observations.
 
-Country options and default country selections are derived from the returned country list rather than a hardcoded dataset.
+Country options originate from the backend. Profiles display historical inflation, volatility, price spike thresholds, observation counts, and latest Close values.
 
-The country profile displays backend-provided inflation, volatility, spike threshold, observation count, currency information, and latest historical observation.
+The Dashboard also displays the top five countries by annualized volatility, the most stable country, and extreme inflation country information.
 
 ### Multi-Country Comparison
 
-The comparison interface supports:
+The comparison interface supports up to six compatible country selections, optional start and end dates, date range validation, and filter reset.
 
-- A maximum of six supported countries.
-- Normalized indices with a base value of 100.
-- Month-over-month percentage changes.
-- Raw Close values.
-- Optional start and end date filters.
-- Date range validation.
-- Filter reset functionality.
-- Loading, empty, and error feedback.
+Supported metrics are:
 
-Comparison series are merged by observation date for visualization. Analytical comparison values are calculated by the backend.
+| Metric | Meaning |
+| --- | --- |
+| `normalized_100` | First available observation in the selected period normalized to 100 |
+| `mom_pct` | Month-over-month percentage change |
+| `close` | Historical Close values |
+
+The frontend merges returned series by date for chart presentation. Comparison values are calculated by the backend.
 
 ### Data Interpretation
 
-- Close values represent food price indices, not necessarily retail prices for an individual commodity.
-- Annualized inflation and volatility profiles are historical indicators, not next-month prediction risk classifications.
+- Close values represent food price indices rather than individual commodity retail prices.
+- Annualized inflation and volatility are historical indicators, not prediction risk classifications.
 - The extreme inflation category follows the backend definition of average annualized inflation of at least 20%.
-- Normalized comparison uses the first available observation of each series in the selected period as base 100.
-- Normalized indices or monthly percentage changes are preferable for cross-country comparisons because raw Close values may have different local units.
-- Nullable analytical values are displayed as unavailable rather than converted to zero.
-- Country comparison has a known limitation involving canonical country names that contain commas.
+- Normalized indices and monthly percentage changes are preferable for cross-country comparisons.
+- Raw Close values may have different underlying local units.
+- Missing analytical values are displayed as unavailable, not zero.
 
-See [Known API Limitations](API.md#known-api-limitations) for further details.
-
-### Verification Status
-
-The Dashboard has been implemented and displayed successfully during local development using backend-provided data.
-
-ESLint, TypeScript compilation, and production build verification have passed.
-
-Comprehensive filter testing, error-state testing, and responsive verification remain assigned to QA.
+Country names containing commas are subject to the backend comparison limitation documented in [API Integration](API.md#known-api-limitations).
 
 ## Prediction Simulation Implementation
 
-The prediction page provides an interactive interface for running backend machine learning inference and displaying next-month food price index predictions.
-
-The frontend does not contain trained machine learning models or perform prediction inference independently.
-
-### Prediction Components
+The Prediction page provides an interface for running backend machine learning inference.
 
 | File | Responsibility |
 | --- | --- |
-| `src/pages/PredictionPage.tsx` | Country selection, simulation form, submission state, and result orchestration |
-| `src/components/prediction/PredictionResult.tsx` | Prediction summaries, risk assessment, all-model comparison, and history persistence feedback |
-| `src/components/charts/PredictionChart.tsx` | Historical and predicted Close visualization |
-| `src/components/RiskBadge.tsx` | Reusable backend risk category presentation |
-| `src/lib/prediction.ts` | OHLC draft initialization, supported model options, and input validation |
-
-### Prediction Data Sources
-
-| Component | API Endpoint |
-| --- | --- |
-| Country selection | `GET /countries` |
-| Latest historical OHLC values | `GET /countries` |
-| Country-specific spike threshold | `GET /countries` |
-| Prediction results | `POST /predict` |
-| Risk classification | `POST /predict` |
-| All-model prediction comparison | `POST /predict` |
-| Recent Quick Predict observations | `POST /predict` |
-| Unmodified What-If historical observations | `GET /countries/{country}/history` |
-| Prediction persistence feedback | `POST /predict` |
+| `PredictionPage.tsx` | Parameter selection, form handling, and submission state |
+| `PredictionResult.tsx` | Prediction summary, risk assessment, model comparison, and persistence feedback |
+| `PredictionChart.tsx` | Actual historical and predicted Close visualization |
+| `prediction.ts` | Model options, OHLC draft initialization, and input validation |
+| `RiskBadge.tsx` | Backend risk category presentation |
 
 ### Simulation Modes
 
-| Mode | Description |
+| Mode | Behavior |
 | --- | --- |
-| Quick Predict | Uses the latest available historical OHLC observation selected by the backend |
-| What-If Simulation | Uses user-defined OHLC values and an optional observation date |
+| Quick Predict | Uses the latest available historical observation selected by the backend |
+| What-If Simulation | Submits user-defined OHLC values and an optional observation date |
 
-Both simulation modes use the same backend prediction endpoint.
+Both modes consume `POST /predict`.
 
-Quick Predict deliberately omits `latest_data` from the request.
+Quick Predict omits `latest_data`. What-If Simulation includes the validated custom OHLC object.
 
-What-If Simulation submits custom OHLC values through `latest_data`.
+The What-If form is initialized using the latest historical observation returned for the selected country. Changing the country resets its prediction workspace.
 
-The What-If form is initially populated using the latest historical OHLC values returned by the backend. Users can modify these values and reset them to the original observation.
+Supported models are Linear Regression, Random Forest, Multilayer Perceptron, and an all-model request.
 
-If the optional observation date is omitted, the backend determines the effective input date according to its contract.
+The initial model selection is Linear Regression, following the API default. When all models are requested, the primary result follows the backend `primary_model` field.
 
-### Supported Models
+### Input Validation
 
-| Model Identifier | Model |
-| --- | --- |
-| `lr` | Linear Regression |
-| `rf` | Random Forest |
-| `mlp` | Multilayer Perceptron |
-| `all` | All three models |
+Client-side OHLC validation requires finite numerical values of at least 0.05.
 
-The initial model selection is Linear Regression.
-
-When all models are requested, the interface displays the individual results returned by the backend and identifies the primary model using `primary_model`.
-
-The frontend does not independently select the best-performing model.
-
-### OHLC Input Validation
-
-OHLC validation is implemented in `src/lib/prediction.ts`.
-
-The frontend validates the following rules before submitting a What-If request:
-
-- Open, High, Low, and Close must be valid finite numbers.
-- Every OHLC value must be at least 0.05.
-- Low must not exceed High.
-- Open must be between Low and High.
-- Close must be between Low and High.
-- An optional observation date must be valid.
-
-The validation relationships are:
+The following relationships must hold:
 
 ```text
 Low <= Open <= High
 Low <= Close <= High
 ```
 
-Invalid OHLC inputs display field-specific feedback and prevent submission.
+The optional observation date must be valid when supplied. Scenario notes are limited to 300 characters.
 
 The backend remains the authoritative validator.
 
-Scenario notes are limited to 300 characters in the frontend form.
+### Prediction Result Presentation
 
-### Prediction Request Lifecycle
+The interface displays:
 
-```text
-Select country and model
-          |
-          v
-Choose simulation mode
-          |
-          +-- Quick Predict
-          |   Use backend-selected latest observation
-          |
-          +-- What-If Simulation
-              Validate custom OHLC inputs
-          |
-          v
-Build PredictRequest
-          |
-          v
-POST /api/v1/predict
-          |
-          v
-Backend machine learning inference
-          |
-          v
-PredictResponse
-          |
-          +-- Predicted Close
-          +-- Predicted percentage change
-          +-- Risk classification
-          +-- Historical observations
-          +-- All-model results, when requested
-          +-- History persistence identifier
-          |
-          v
-Render prediction result
-```
-
-Prediction requests are initiated only after the user submits the form.
-
-The submission lifecycle supports:
-
-| State | Behavior |
-| --- | --- |
-| Idle | Displays instructions before a prediction is requested |
-| Loading | Displays progress feedback and disables form submission |
-| Success | Displays the backend-generated prediction response |
-| Error | Displays error feedback while retaining user inputs |
-
-The interface uses a request-in-flight guard to prevent repeated submission while a prediction is pending.
-
-Failed prediction requests are not automatically retried.
-
-If a connection failure occurs after a request with history storage enabled, the interface advises users to check the prediction history before submitting again.
-
-Changing the selected country recreates the prediction workspace so that OHLC values from the previous country are not reused.
-
-Changes to simulation parameters do not alter the last prediction result until a new request is submitted. The interface identifies displayed results as belonging to the last completed request.
-
-### Prediction Results
-
-The result interface displays:
-
-- Selected country and input mode.
-- Backend model label.
-- Input observation date.
-- Input Close value.
-- Predicted Close value.
-- Predicted percentage change.
+- Country, input mode, and selected model.
+- Effective OHLC values and input observation date.
+- Input Close and predicted next-month Close.
+- Predicted percentage change and log-return.
 - Prediction target month.
-- Backend risk category and display label.
-- Backend risk description.
+- Backend risk classification, label, description, and spike indicator.
 - Country-specific spike threshold.
-- Spike prediction indicator.
-- Predicted log-return.
-- Log-return threshold.
 - Backend-reported latency.
-- Actual OHLC values used for inference.
-- All-model comparison, where available.
+- Individual model predictions when available.
 - History persistence feedback.
 
-All prediction values originate from the backend response.
+The frontend converts the raw log-return threshold to an equivalent percentage using:
 
-### Risk Presentation
-
-The reusable `RiskBadge` component maps backend risk categories to semantic presentation colors.
-
-| Backend Risk Category | Expected Display Label | Presentation |
-| --- | --- | --- |
-| `Rendah` | Normal | Success / Green |
-| `Sedang` | Waspada | Warning / Amber |
-| `Tinggi` | Risiko Tinggi | Danger / Red |
-
-The displayed risk label is obtained from the backend response.
-
-The frontend does not calculate or override the backend risk classification.
-
-### Numerical Interpretation
-
-The backend provides prediction returns in both log-return and percentage-change formats.
-
-The raw prediction spike threshold is expressed as a log-return threshold.
-
-For percentage presentation, the frontend uses the equivalent conversion:
-
-```text
-threshold_percentage = (exp(spike_threshold) - 1) * 100
+```typescript
+Math.expm1(spikeThreshold) * 100
 ```
 
-The JavaScript implementation uses `Math.expm1()` for this conversion.
+Prediction percentage changes returned by the backend are already percentages and are not converted again.
 
-This is a presentation-level unit conversion, not a new machine learning calculation or risk classification.
+### Historical and Forecast Visualization
 
-The `pred_pct_change` field is already expressed as a percentage and must not be multiplied by 100 again.
+The prediction chart maintains separate actual historical and forecast series.
 
-Prediction target dates follow the effective input observation date rather than the current system date.
+Quick Predict uses recent observations returned by the prediction endpoint.
 
-### Historical and Prediction Visualization
+What-If Simulation retrieves original historical observations through the country history endpoint. This prevents modified scenario inputs from being presented as actual historical observations.
 
-The prediction chart uses two distinct analytical series:
+The forecast segment starts at the effective input Close and ends at the backend-predicted target Close.
 
-- Actual historical Close observations.
-- A forecast segment connecting the model's input Close to the predicted Close.
+The prediction target follows the effective observation date, not the current system date.
 
-Quick Predict uses recent observations provided by the prediction response.
+### Submission and Persistence
 
-What-If Simulation retrieves original historical observations through the country history endpoint to avoid displaying modified scenario values as actual historical data.
+Prediction requests are submitted only through the form.
 
-The What-If forecast segment starts from the effective scenario Close used by the backend.
+A request-in-flight guard prevents duplicate submissions while inference is pending. Form controls are disabled during submission.
 
-Historical observations remain unchanged.
+The last completed result is identified separately from subsequently edited form values.
 
-The prediction target point is an estimate and must not be presented as an observed historical value.
+The user can enable or disable backend history persistence through `save_history`.
 
-### Prediction History Persistence
+A returned `prediction_id` is used as storage feedback. The frontend does not independently persist predictions in localStorage or a separate database.
 
-The simulation form allows users to enable or disable history storage.
+Failed prediction requests are not automatically retried. If a connection failure leaves persistence uncertain, users are advised to check history before repeating the request.
 
-The `save_history` request option determines whether the backend should persist the prediction.
+## Model Evaluation Implementation
 
-When a prediction ID is returned, the interface displays a storage confirmation and a link to the Prediction History route.
+The Evaluation page displays previously generated machine learning evaluation results. Changing filters does not retrain the models.
 
-When no prediction ID is returned, the interface indicates that the response does not contain a history record identifier.
+| File | Responsibility |
+| --- | --- |
+| `EvaluationPage.tsx` | Metrics tables, independent filters, residual statistics, and feature analysis details |
+| `EvaluationCharts.tsx` | Actual vs Predicted scatter plot, residual histogram, and feature analysis bar chart |
+| `evaluation.ts` | Model configuration and analytical chart transformations |
 
-The frontend does not independently store prediction history in localStorage or a separate frontend database.
+### Evaluation Data Sources
 
-The Prediction History route is available, but its list, detail, and deletion features will be implemented in FE-007.
+| Feature | Endpoint |
+| --- | --- |
+| Model metrics and recommendation | `GET /evaluation/metrics` |
+| Prediction diagnostics and residual statistics | `GET /evaluation/predictions` |
+| LR coefficients and RF feature importance | `GET /evaluation/features` |
+| Diagnostic country selection | `GET /countries` |
 
-### Verification Status
+### Model Performance Comparison
 
-Developer verification completed:
+The metrics table displays MAE, RMSE, R², and MAPE for backend-provided model records, including the Naive Baseline.
 
-- ESLint verification.
-- TypeScript compilation.
-- Production build verification.
-- Initial Quick Predict request and result rendering.
-- Backend-generated prediction values displayed in the interface.
-- Prediction history identifier returned by the backend.
+Validation, Test, and all-dataset selections are supported.
 
-Comprehensive verification of What-If Simulation, model combinations, validation rules, persistence behavior, error states, and responsive layouts remains assigned to QA.
+The recommended model is displayed directly from `recommended_model`.
 
-Prediction chart sizing and the previously reported red browser indicator or request also require review during QA because their causes have not been confirmed.
+The interface separately highlights the lowest RMSE within each returned split, including the baseline when applicable. This presentation comparison does not replace the backend model recommendation.
 
-See [Deployment and QA Guide](DEPLOYMENT.md) for the verification checklist.
+### Metric Interpretation
+
+| Metric | Interpretation |
+| --- | --- |
+| MAE | Mean absolute prediction error in log-return units |
+| RMSE | Root mean squared prediction error in log-return units |
+| R² | Coefficient of determination; may be negative |
+| MAPE | Mean absolute percentage error for next-month price predictions |
+
+MAPE values are already percentages. MAE and RMSE must not be presented as percentage errors without a documented conversion.
+
+### Prediction Diagnostics
+
+Diagnostic filters independently select Validation or Test data, a model or all models, and an optional country.
+
+The Actual vs Predicted scatter plot uses:
+
+- X-axis: backend `ret_next`.
+- Y-axis: backend model-specific prediction values.
+- Shared numerical bounds for both axes.
+- A reference line representing `y = x`.
+
+The residual histogram uses backend-provided model residuals and groups them into 20 equal-width intervals.
+
+All selected models share the same histogram interval boundaries. Missing residuals are excluded rather than converted to zero.
+
+Residual summary statistics are displayed directly from the backend response.
+
+The diagnostic filters do not modify the separate model metrics table.
+
+### Feature Analysis
+
+| Analysis Mode | Chart Value |
+| --- | --- |
+| Linear Regression | `abs_lr_coefficient` |
+| Random Forest | `rf_importance` |
+
+The backend determines feature ranking.
+
+The detailed LR table also displays signed coefficients. The LR intercept is displayed when applicable.
+
+Supported top-feature options are 5, 10, 15, 20, 30, and 43.
+
+LR coefficient magnitudes and RF feature importance are distinct analytical quantities and must not be interpreted as directly equivalent measures.
+
+MLP and the Naive Baseline are not included as feature analysis modes because the current backend endpoint provides LR and RF feature data.
+
+## Prediction History Implementation
+
+The History page retrieves and manages prediction records persisted by the backend.
+
+| File | Responsibility |
+| --- | --- |
+| `HistoryPage.tsx` | Server-side filters, pagination, history table, and action orchestration |
+| `HistoryDialogs.tsx` | Detail presentation and deletion confirmation |
+| `history.ts` | Timestamp and model formatting, safe extraction of stored response fields |
+
+### History Data Sources
+
+| Feature | Endpoint |
+| --- | --- |
+| History list and filtering | `GET /predictions/history` |
+| Individual prediction details | `GET /predictions/history/{prediction_id}` |
+| Record deletion | `DELETE /predictions/history/{prediction_id}` |
+| Country selection | `GET /countries` |
+
+### Filtering and Pagination
+
+The interface supports country, requested model, and risk category filters.
+
+Filtering and pagination are performed by the backend, not against a partial client-side list.
+
+The interface uses `limit`, `offset`, `total`, and `has_more` from the pagination contract.
+
+Available page sizes are 10, 20, 50, and 100 records. The initial page size is 20.
+
+Changing a filter resets the offset to zero.
+
+An unfiltered model selection omits `model_requested`. Selecting the all-model prediction filter submits `model_requested=all`.
+
+### History Details
+
+A native HTML dialog displays:
+
+- Prediction identifier and creation timestamp.
+- Country and simulation mode.
+- Requested and primary model.
+- Input date and prediction target.
+- Stored OHLC values.
+- Stored prediction and risk information.
+- Scenario note.
+- Additional model results when available.
+
+The detail endpoint is requested when the user opens the dialog.
+
+The frontend safely checks the structure of optional nested `full_response` fields before displaying model details and risk descriptions.
+
+Opening stored prediction details does not execute new machine learning inference.
+
+Creation timestamps with explicit timezone information are formatted in WIB using `Asia/Jakarta`. Timestamps without an explicit timezone are preserved rather than assigned an assumed timezone.
+
+### Deletion Lifecycle
+
+```text
+Select history record
+          |
+          v
+Open deletion confirmation
+          |
+          +-- Cancel --> Preserve record
+          |
+          v
+Confirm deletion
+          |
+          v
+DELETE /predictions/history/{prediction_id}
+          |
+          +-- Failure --> Display error
+          |
+          v
+Confirmed deletion
+          |
+          v
+Refresh backend history list
+```
+
+The frontend requires explicit confirmation before sending a deletion request.
+
+Repeated submissions and closing the confirmation dialog are prevented while deletion is pending.
+
+Success is displayed only when the backend returns `deleted: true` and the expected record identifier.
+
+The history list is refreshed after confirmed deletion. If the deleted record was the last item on a non-first page, the interface requests the preceding page.
+
+No optimistic deletion, bulk deletion, or automatic mutation retry is implemented.
+
+If deletion cannot be confirmed, the user is advised to close the dialog and refresh history before attempting another operation.
 
 ## Design System
 
-The application follows a scientific analytics dashboard visual direction, prioritizing information clarity, readable data visualizations, accessible risk indicators, and consistent interaction patterns.
-
-The interface uses a light content area, a dark forest-green navigation sidebar, and restrained semantic colors.
+The application follows a scientific analytics dashboard visual direction, with a light content area, dark forest-green navigation, restrained semantic colors, and readable analytical visualizations.
 
 ### Color Tokens
 
@@ -636,7 +537,7 @@ The interface uses a light content area, a dark forest-green navigation sidebar,
 | Foreground | `#20322D` | Primary text |
 | Card | `#FFFFFF` | Content surfaces |
 | Primary | `#326B54` | Primary actions and accents |
-| Primary hover | `#285743` | Primary action hover state |
+| Primary hover | `#285743` | Primary action hover |
 | Sidebar | `#172E29` | Application navigation |
 | Sidebar foreground | `#E4ECE9` | Navigation text |
 | Sidebar muted | `#A3BDB5` | Secondary navigation text |
@@ -644,14 +545,14 @@ The interface uses a light content area, a dark forest-green navigation sidebar,
 | Muted | `#EEF2F0` | Secondary surfaces |
 | Muted foreground | `#64748B` | Secondary text |
 | Border | `#E2E8E5` | Component boundaries |
-| Success | `#237A4B` | Positive feedback and normal risk |
-| Success soft | `#E8F4EC` | Positive feedback background |
-| Warning | `#B7791F` | Warning and moderate risk |
+| Success | `#237A4B` | Positive feedback |
+| Success soft | `#E8F4EC` | Success background |
+| Warning | `#B7791F` | Warning feedback |
 | Warning soft | `#FFF5E0` | Warning background |
-| Danger | `#C53030` | Errors and high risk |
+| Danger | `#C53030` | Error and high-risk feedback |
 | Danger soft | `#FCE8E8` | Error background |
 | Information | `#35679A` | Informational feedback |
-| Information soft | `#EAF1F8` | Informational background |
+| Information soft | `#EAF1F8` | Information background |
 
 ### Chart Palette
 
@@ -664,215 +565,51 @@ The interface uses a light content area, a dark forest-green navigation sidebar,
 | Chart 5 | `#C46C59` |
 | Chart 6 | `#699BA0` |
 
-Chart colors are intended to distinguish countries, models, and analytical data series.
+Chart colors distinguish countries, models, and analytical series.
 
-The prediction chart uses green for actual historical observations, blue for Quick Predict forecast segments, and amber for What-If forecast segments.
-
-### Typography
+### Typography and Styling
 
 The application uses Inter Variable, self-hosted through Fontsource.
 
-### Styling Architecture
-
 Design tokens are defined in `src/index.css` using Tailwind CSS v4 `@theme static` variables.
 
-Static theme generation ensures that chart components can reference CSS color variables directly.
+Reusable design tokens should be preferred over repeated component-level color values.
 
-Shared design tokens should be used instead of repeating color values across individual components.
+The application uses native form controls and native HTML dialogs alongside reusable React components and Recharts visualizations.
 
-The application prioritizes:
+### Risk Presentation
 
-- Consistent typography and spacing.
-- Readable charts and numerical information.
-- Accessible text contrast.
-- Visible keyboard focus states.
-- Responsive layouts.
-- Clear interaction feedback.
-- Reusable interface components.
+| Backend Category | Expected Display Label | Presentation |
+| --- | --- | --- |
+| `Rendah` | Normal | Green |
+| `Sedang` | Waspada | Amber |
+| `Tinggi` | Risiko Tinggi | Red |
 
-Risk colors are presentation tokens only. Actual risk classifications, thresholds, and descriptions must originate from the backend API.
-
-### Reusable Interface Components
-
-| Component | Purpose |
-| --- | --- |
-| `PageHeader` | Consistent page titles and descriptions |
-| `Panel` | Shared content container |
-| `StatCard` | Numerical and analytical summaries |
-| `SelectField` | Consistent selection controls |
-| `DetailRow` | Label-value information display |
-| `RequestFeedback` | Loading, empty, error, and idle feedback |
-| `QueryView` | Conditional rendering of API request results |
-| `RiskBadge` | Semantic risk presentation |
-
-Reusable components should remain independent of specific backend request execution where practical.
-
-## State Management
-
-The frontend uses React's built-in state management and hooks.
-
-| Mechanism | Purpose |
-| --- | --- |
-| `useState` | Form values, selected filters, and local interface state |
-| `useMemo` | Stable parameter-dependent request functions |
-| `useEffect` | GET request lifecycle and backend health checks |
-| `useRef` | Prediction submission guard |
-| `useApiQuery` | Read request state, cancellation, and manual retry |
-| `useBackendHealth` | Shared backend health status |
-
-No external global state management library has been introduced.
-
-API communication is centralized in service functions rather than duplicated across presentation components.
-
-Read requests can be cancelled when their consumers are unmounted or their parameters change.
-
-POST prediction requests are initiated by explicit user actions.
+Risk colors are presentation tokens only. Actual categories, labels, thresholds, and descriptions originate from the backend.
 
 ## Production Build Architecture
 
-The application uses Vite with Rolldown-based production bundle splitting.
+Vite uses Rolldown-based bundle splitting to separate application code, React-related dependencies, and Recharts-related dependencies.
 
-The build configuration separates:
-
-- React and routing dependencies.
-- Recharts-related dependencies.
-- Application code.
-- Bundler runtime code where required.
-
-The initial Dashboard build produced a single JavaScript chunk that exceeded Vite's default 500 kB warning threshold.
-
-Bundle splitting was introduced in commit `ca2184e` without increasing the warning threshold.
+The optimization was introduced in commit `ca2184e` without increasing Vite's default 500 kB chunk warning threshold.
 
 ### Latest Verified Build
 
-| JavaScript Chunk | Minified Size | Gzip Size |
+| Asset | Minified Size | Gzip Size |
 | --- | --- | --- |
-| Application | 56.42 kB | 15.56 kB |
+| Application JavaScript | 96.03 kB | 23.95 kB |
 | React and routing | 255.83 kB | 81.25 kB |
-| Recharts-related dependencies | 446.93 kB | 125.84 kB |
+| Recharts-related dependencies | 461.44 kB | 129.07 kB |
 | Rolldown runtime | 0.77 kB | 0.44 kB |
+| Application CSS | 28.37 kB | 6.38 kB |
 
-The FE-005 production build completed successfully in 412 ms without chunk size warnings.
+The latest build transformed 2,911 modules and completed in 365 ms without chunk size warnings.
 
-The largest generated JavaScript chunk is 446.93 kB, below the default warning threshold.
+These values describe the local final implementation build. They are not measurements of production page load performance.
 
-These values describe the local FE-005 build and are expected to change as additional features are implemented.
+Route-level lazy loading has not been introduced as an additional optimization. It may be considered if subsequent performance measurements justify it.
 
-Final production bundle sizes and runtime behavior must be reviewed again during integration and deployment verification.
-
-See the [Deployment Guide](DEPLOYMENT.md#build-verification-and-production-preview) for production preview instructions.
-
-## Project Status
-
-Currently under development.
-
-### Engineering Foundation
-
-- [x] Frontend repository initialization
-- [x] React, TypeScript, and Vite foundation
-- [x] Node.js runtime configuration
-- [x] ESLint configuration
-- [x] Initial production build verification
-- [x] UI/UX design reference preparation
-
-### Backend Preparation
-
-- [x] Local backend setup
-- [x] Backend health check verification
-- [x] Backend informational endpoint verification
-- [x] OpenAPI contract retrieval
-- [x] Frontend environment configuration
-- [x] Environment variable template
-- [x] Initial frontend API connection
-
-### Frontend Foundation
-
-- [x] Initial UI dependencies and design tokens
-- [x] UI foundation lint and production build verification
-- [x] Application layout and routing
-- [x] Responsive navigation
-- [x] Shared page header component
-- [x] Initial application shell visual verification
-
-### API Foundation
-
-- [x] OpenAPI schema snapshot
-- [x] Automated TypeScript type generation
-- [x] Reusable API type aliases
-- [x] Centralized API client
-- [x] HTTP and network error handling
-- [x] Request cancellation support
-- [x] All 12 API service functions
-- [x] Backend health status hook
-- [x] Backend health status integration
-- [x] API foundation lint and production build verification
-
-### Dashboard Implementation
-
-- [x] Initial reusable panels, form controls, and feedback components
-- [x] Recharts integration
-- [x] Reusable GET request hook
-- [x] Numerical and date formatting utilities
-- [x] Dashboard and exploratory data analysis
-- [x] Historical price chart and country profiles
-- [x] Volatility ranking and extreme inflation table
-- [x] Multi-country comparison
-- [x] Dashboard loading, empty, and error states
-
-### Prediction Implementation
-
-- [x] Prediction parameter form
-- [x] Backend-provided country selection
-- [x] Quick Predict implementation
-- [x] What-If Simulation implementation
-- [x] Supported model selection
-- [x] OHLC input validation
-- [x] Prediction request lifecycle
-- [x] Backend prediction result presentation
-- [x] Reusable risk indicator
-- [x] Historical and prediction chart implementation
-- [x] All-model comparison implementation
-- [x] Optional scenario notes
-- [x] Optional history storage
-- [x] Duplicate submission prevention
-- [x] Prediction loading and error states
-- [x] Initial Quick Predict smoke test
-- [x] Prediction history identifier received
-- [x] FE-005 lint and production build verification
-- [ ] Comprehensive prediction scenario verification by QA
-
-### Build Optimization
-
-- [x] Production bundle splitting configuration
-- [x] Post-splitting build size verification
-- [x] FE-005 production build without chunk size warnings
-- [ ] Final application production runtime verification
-
-### Remaining Application Features
-
-- [ ] Model evaluation
-- [ ] Evaluation metrics and model comparison
-- [ ] Actual vs Predicted visualization
-- [ ] Residual distribution visualization
-- [ ] Feature importance visualization
-- [ ] Prediction history
-- [ ] History filtering and pagination
-- [ ] Prediction history details
-- [ ] Prediction history deletion
-- [ ] Remaining page-specific interaction states
-
-### Quality Assurance & Deployment
-
-- [ ] Complete responsive interface verification
-- [ ] All 12 application API endpoints integrated into the UI
-- [ ] Complete backend integration verification
-- [ ] Comprehensive functional and regression testing
-- [ ] Final lint and production build verification
-- [ ] Final documentation and implementation handover
-- [ ] Deployment
-- [ ] Production environment verification
-
-### Implementation Milestones
+## Implementation Milestones
 
 | Milestone | Description | Status |
 | --- | --- | --- |
@@ -880,23 +617,22 @@ Currently under development.
 | FE-001 | Dependencies and design system | Completed |
 | FE-002 | Application shell and routing | Completed |
 | FE-003 | API client and TypeScript contracts | Completed |
-| FE-004 | Dashboard and exploratory data analysis | Implemented; comprehensive QA pending |
-| FE-005 | Prediction simulation | Implemented; comprehensive QA pending |
-| FE-006 | Model evaluation | Pending |
-| FE-007 | Prediction history | Pending |
-| FE-008 | Integration and responsive verification | Pending |
-| FE-009 | Final documentation and handover | Pending |
+| FE-004 | Dashboard and exploratory data analysis | Completed |
+| FE-005 | Prediction simulation | Completed |
+| FE-006 | Model evaluation | Completed |
+| FE-007 | Prediction history | Completed |
+| FE-008 | Integration and responsive verification | Build passed; runtime and comprehensive QA pending |
+| FE-009 | Final documentation and handover | Documentation prepared; review and handover pending |
 
-Current implementation progress:
+### Implementation Summary
 
-- Functional application pages: **2/4 implemented**.
-- API service functions: **12/12 implemented**.
-- API endpoints integrated into the UI: **6/12 integrated**.
-- Latest lint and production build: Passed.
-- Comprehensive QA and deployment verification: Pending.
+- Functional application pages: 4/4 implemented.
+- API service functions: 12/12 implemented.
+- API endpoints connected to the UI: 12/12 integrated.
+- ESLint and TypeScript compilation: Passed.
+- Production build: Passed without chunk size warnings.
+- Local production preview server: Successfully started.
+- Comprehensive functional, responsive, and regression QA: Pending.
+- Deployment and production acceptance: Pending.
 
-Implementation milestones describe development progress and do not indicate that every acceptance scenario has been tested.
-
-Current endpoint integration progress is maintained in [API Integration](API.md#endpoint-reference-and-integration-status).
-
-Comprehensive testing and deployment responsibilities are documented in the [Deployment and QA Guide](DEPLOYMENT.md).
+See [API Integration](API.md) for endpoint mappings and [Deployment and QA Guide](DEPLOYMENT.md) for verification and handover responsibilities.

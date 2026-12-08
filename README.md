@@ -1,84 +1,67 @@
 # Food Price Spike Early Warning System — Frontend
 
-**Prediksi Harga Pangan** is an Indonesian-language web application for historical food price analysis, next-month prediction simulation, and price spike risk assessment. It is a final project for the Data Mining Practicum course at Universitas Gadjah Mada.
+**Prediksi Harga Pangan** is an Indonesian-language web application for historical food price analysis, next-month prediction simulation, machine learning model evaluation, and price spike risk assessment.
 
-The application uses historical World Bank Real-Time Food Prices (RTFP) data covering 25 countries and 4,734 monthly observations from 2007–2023. It is an analytical and simulation tool, not a real-time market monitoring service.
+The application is a final project for the Data Mining Practicum course at Universitas Gadjah Mada.
 
-The frontend consumes the separate FastAPI backend. Historical observations, analytical statistics, model predictions, evaluation metrics, risk classifications, and prediction history must originate from that backend.
+It uses historical World Bank Real-Time Food Prices (RTFP) data covering 25 countries and 4,734 monthly observations from 2007–2023. The application is an analytical and simulation tool, not a real-time market monitoring service.
 
-## Features and Current Status
+The frontend consumes a separately maintained FastAPI backend. Historical observations, analytical statistics, model predictions, evaluation metrics, risk classifications, and prediction history originate from the backend.
 
-| Route | Page | Scope | Status |
+## Application Features
+
+| Route | Page | Features | Implementation |
 | --- | --- | --- | --- |
-| `/` | Dashboard | Historical trends, country profiles, volatility, extreme inflation, and multi-country comparison | Implemented |
-| `/prediction` | Simulasi Prediksi | Quick Predict, What-If OHLC simulation, model comparison, and spike risk assessment | Implemented |
-| `/evaluation` | Evaluasi Model | MAE, RMSE, R², MAPE, prediction diagnostics, and LR/RF feature analysis | Planned |
-| `/history` | Riwayat Prediksi | Saved predictions, filters, pagination, details, and deletion | Planned |
+| `/` | Dashboard | Historical trends, country profiles, volatility rankings, extreme inflation, and multi-country comparison | Completed |
+| `/prediction` | Simulasi Prediksi | Quick Predict, What-If OHLC simulation, model comparison, spike risk assessment, and optional history storage | Completed |
+| `/evaluation` | Evaluasi Model | MAE, RMSE, R², MAPE, Naive Baseline comparison, prediction diagnostics, and LR/RF feature analysis | Completed |
+| `/history` | Riwayat Prediksi | Saved predictions, server-side filtering, pagination, detail dialogs, and deletion confirmation | Completed |
 
-All four routes and responsive navigation are available. The shared backend health indicator, Dashboard, and Prediction Simulation have been implemented. Model Evaluation and Prediction History currently have route placeholders.
+Additional features include responsive navigation, backend health monitoring, reusable analytical charts, input validation, and loading, empty, and error states.
 
-### Prediction Simulation
+All machine learning inference and risk classification are performed by the backend. The frontend does not generate artificial analytical values or prediction results.
 
-The prediction page supports:
+## Project Status
 
-- Quick Predict using the latest available historical OHLC observation.
-- What-If Simulation using customizable OHLC inputs.
-- Linear Regression, Random Forest, and Multilayer Perceptron (MLP).
-- Comparison of prediction results across all three models.
-- Next-month predicted Close and percentage change.
-- Backend-generated price spike risk classifications.
-- Historical and predicted price visualization.
-- Optional scenario notes and backend-managed history storage.
-- Input validation, loading states, and error feedback.
+Frontend implementation is complete and ready for comprehensive QA and deployment preparation.
 
-All machine learning inference is performed by the backend. The frontend does not generate artificial prediction results or independently classify prediction risks.
+| Component | Status |
+| --- | --- |
+| Application pages | 4/4 implemented |
+| API service functions | 12/12 implemented |
+| API endpoints connected to the UI | 12/12 integrated |
+| ESLint | Passed |
+| TypeScript compilation | Passed |
+| Production build | Passed |
+| Production bundle splitting | Implemented |
+| Production chunk size warnings | None in the latest build |
+| Comprehensive functional QA | Pending |
+| Production deployment | Pending |
 
-### Implementation Progress
+Implementation completion does not imply that every functional scenario, edge case, or production requirement has been verified.
 
-| Milestone | Description | Status |
-| --- | --- | --- |
-| FE-000 | Engineering foundation | Completed |
-| FE-001 | Dependencies and design system | Completed |
-| FE-002 | Application shell and routing | Completed |
-| FE-003 | API client and TypeScript contracts | Completed |
-| FE-004 | Dashboard and exploratory data analysis | Completed |
-| FE-005 | Prediction simulation | Completed |
-| FE-006 | Model evaluation | Pending |
-| FE-007 | Prediction history | Pending |
-| FE-008 | Integration and responsive verification | Pending |
-| FE-009 | Final documentation and handover | Pending |
-
-**Current progress:**
-
-- Functional application pages: **2/4 implemented**.
-- API service functions: **12/12 implemented**.
-- API endpoints connected to the UI: **6/12 integrated**.
-- ESLint, TypeScript compilation, and production build: Passed.
-- Production bundle splitting: Implemented.
-- Initial Quick Predict smoke test: Passed.
-- Comprehensive QA and deployment verification: Pending.
-
-Implementation status does not indicate that all functional scenarios and edge cases have been tested. Comprehensive verification remains assigned to QA.
-
-See the [API integration status](docs/API.md#endpoint-reference-and-integration-status) for endpoint-level details.
+See the [API integration status](docs/API.md#endpoint-reference-and-integration-status) and [Deployment and QA Guide](docs/DEPLOYMENT.md).
 
 ## Tech Stack
 
 - React, TypeScript, Vite, React Router
 - Tailwind CSS v4, Lucide React, Fontsource Inter Variable
 - Recharts and `react-is`
-- Fetch API, AbortController, OpenAPI 3.1, openapi-typescript 7.13.0
-- ESLint, npm
+- Fetch API and AbortController
+- OpenAPI 3.1 and openapi-typescript 7.13.0
+- ESLint and npm
 
 ## Getting Started
 
 Prerequisites: Git, Node.js 24.19.0 (see `.nvmrc`), npm, and a running [UAS-PPD backend](https://github.com/Yoloez/UAS-PPD).
 
+Clone the frontend repository:
+
 ```bash
 git clone https://github.com/parahyta/uas-ppd-frontend.git
 cd uas-ppd-frontend
 
-# During active development; use main after the implementation is merged.
+# Use the implementation branch before the final merge.
 git switch feat/frontend-implementation
 
 # If using nvm:
@@ -97,7 +80,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
 
 Start the backend in a separate terminal using its [setup guide](https://github.com/Yoloez/UAS-PPD/blob/feat/backend-implementation/backend/README.md).
 
-Check its availability, then start the frontend:
+Verify backend availability and start the frontend:
 
 ```bash
 curl -fsS http://127.0.0.1:8000/api/v1/health
@@ -106,9 +89,9 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173).
 
-The sidebar should display **API terhubung** when the backend is healthy. Restart Vite after changing environment variables.
+The sidebar should display **API terhubung** when the backend health requirements are satisfied.
 
-The backend must remain running while using API-integrated application features.
+The backend must remain running while using API-integrated features. Restart Vite after changing environment variables.
 
 ## Available Scripts
 
@@ -117,33 +100,31 @@ The backend must remain running while using API-integrated application features.
 | `npm ci` | Install locked dependencies |
 | `npm run dev` | Start the development server |
 | `npm run lint` | Run ESLint |
-| `npm run build` | Check TypeScript and create `dist/` |
-| `npm run preview` | Preview the production build |
-| `npm run api:generate` | Regenerate types when the OpenAPI contract changes |
+| `npm run build` | Check TypeScript and generate the production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run api:generate` | Regenerate TypeScript definitions when the OpenAPI contract changes |
 
-Before submitting implementation changes, run:
+Verify implementation changes:
 
 ```bash
 npm run lint && npm run build
 ```
 
-To preview the production build using the same local origin as the development server:
+To preview production assets using the existing local development origin, stop the development server and run:
 
 ```bash
 npm run preview -- --host localhost --port 5173 --strictPort
 ```
 
-Stop the development server before starting the preview server.
-
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow, commit conventions, and contribution guidelines |
-| [Architecture](docs/ARCHITECTURE.md) | Application scope, folder structure, design system, implementation details, and milestones |
-| [API Integration](docs/API.md) | Endpoints, generated contracts, client behavior, integration status, and known API limitations |
-| [Deployment](docs/DEPLOYMENT.md) | Environment setup, build configuration, CORS, troubleshooting, and QA checklist |
-| [OpenAPI schema](docs/openapi.json) | Snapshot of the backend contract |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow and contribution guidelines |
+| [Frontend Architecture](docs/ARCHITECTURE.md) | Application structure, implementation details, design system, and build architecture |
+| [API Integration](docs/API.md) | Backend contract, services, endpoint mapping, and integration limitations |
+| [Deployment and QA Guide](docs/DEPLOYMENT.md) | Environment configuration, deployment instructions, acceptance checklist, and handover |
+| [OpenAPI Schema](docs/openapi.json) | Snapshot of the backend API contract |
 
 ## Deployment
 
@@ -156,27 +137,26 @@ The frontend is a static single-page application deployed separately from the Fa
 | Install command | `npm ci` |
 | Build command | `npm run build` |
 | Output directory | `dist/` |
-| Production branch | `main`, after implementation merge |
+| Intended production branch | `main`, after implementation merge |
 
-Configure `VITE_API_BASE_URL` at build time using the deployed backend URL and enable SPA route fallback.
+Configure `VITE_API_BASE_URL` using the deployed backend URL at build time.
 
-The backend CORS configuration must allow the deployed frontend origin.
+The backend must allow the deployed frontend origin through its CORS configuration. The frontend hosting platform must support SPA route fallback.
 
-Production bundle splitting separates application code, React-related dependencies, and Recharts-related dependencies. The latest production build has successfully completed without chunk size warnings.
+Production bundle splitting separates application code, React-related dependencies, and Recharts-related dependencies. The latest local production build completed without chunk size warnings.
 
-OpenAPI type generation is not required during deployment because the generated TypeScript definitions are committed to the repository.
+OpenAPI type generation is not required during normal deployment because the generated definitions are committed to the repository.
 
-See the [deployment guide](docs/DEPLOYMENT.md) for the complete deployment instructions and QA handover.
+See the [Deployment and QA Guide](docs/DEPLOYMENT.md) for detailed instructions.
 
 ## Known Limitations
 
 - The application uses historical data and does not provide real-time market monitoring.
-- Countries whose canonical names contain commas are temporarily unavailable for multi-country comparison due to the current backend parameter format.
-- Backend health status is checked when the application layout is mounted, rather than through continuous polling.
-- Model Evaluation and Prediction History are currently under development.
-- Comprehensive prediction scenario testing, responsive verification, and production environment testing remain pending.
-
-See the technical documentation for further details.
+- Prediction target dates follow the effective model input date, not the current system date.
+- Canonical country names containing commas are excluded from multi-country comparison because of the current backend parameter format.
+- Backend health status is checked when the application layout is mounted rather than through continuous polling.
+- Comprehensive functional, responsive, regression, and production testing remain pending.
+- Prediction history access, deletion permissions, and database persistence must be reviewed before public deployment.
 
 ## Related Repository and Data Source
 
@@ -186,7 +166,7 @@ See the technical documentation for further details.
 
 Dataset: World Bank — Real-Time Food Prices (RTFP).
 
-The backend repository maintains the historical dataset, preprocessing pipeline, trained model artifacts, evaluation results, and prediction history persistence.
+The backend repository maintains the dataset, preprocessing pipeline, trained model artifacts, evaluation results, and prediction history persistence.
 
 ## Academic Context
 
